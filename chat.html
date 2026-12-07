@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abot Chat</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px system-ui,sans-serif;background:#f3f4f6;color:#111;display:flex;justify-content:center}
+#app{width:100%;max-width:560px;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff}
+header{padding:14px 16px;background:#2563eb;color:#fff;font-weight:600}
+#log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.u{align-self:flex-end;background:#2563eb;color:#fff}
+.b{align-self:flex-start;background:#e5e7eb}
+#chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+#chips button{border:1px solid #cbd5e1;background:#fff;border-radius:999px;padding:4px 10px;cursor:pointer;font:inherit;font-size:14px}
+form{display:flex;gap:8px;padding:10px;border-top:1px solid #e5e7eb}
+input{flex:1;min-width:0;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+form button{padding:0 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;font:inherit;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>Abot Chat</header>
+  <div id="log"></div>
+  <div id="chips"></div>
+  <form id="f"><input id="q" placeholder="Ketik pesan..." autocomplete="off" autofocus><button>Kirim</button></form>
+</div>
+<script>
+const API_KEY = 'abot-rahasia-2026'; // harus sama dengan config.php
+let sid;
+try { sid = localStorage.sid || (localStorage.sid = crypto.randomUUID().replace(/-/g, '')); }
+catch (e) { sid = Math.random().toString(36).slice(2) + Date.now(); }
+
+const log = document.getElementById('log');
+function add(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'm ' + cls;
+  d.textContent = text;
+  log.appendChild(d);
+  log.scrollTop = log.scrollHeight;
+}
+async function send(text) {
+  add(text, 'u');
+  try {
+    const r = await fetch('index.php', { method: 'POST', body: new URLSearchParams({ key: API_KEY, input: text, sid }) });
+    const d = await r.json();
+    add(d.response || d.message, 'b');
+  } catch (e) {
+    add('Gagal terhubung ke server.', 'b');
+  }
+}
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = document.getElementById('q');
+  const t = q.value.trim();
+  if (t) { q.value = ''; send(t); }
+});
+['bantuan', 'jam berapa', 'hitung 12*(3+4)', 'apa itu cursor'].forEach(t => {
+  const b = document.createElement('button');
+  b.textContent = t;
+  b.onclick = () => send(t);
+  document.getElementById('chips').appendChild(b);
+});
+add('Halo! Ketik "bantuan" untuk melihat fitur.', 'b');
+</script>
+</body>
+</html>
